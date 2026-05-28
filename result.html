@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result — FraudShield AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{--bg:#f0f4f8;--white:#fff;--border:#e2e8f0;--primary:#2563eb;--primary-dark:#1d4ed8;--primary-bg:#eff6ff;--danger:#ef4444;--danger-bg:#fef2f2;--success:#22c55e;--success-bg:#f0fdf4;--text:#1e293b;--muted:#64748b;--light:#94a3b8;--radius:8px}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+        .navbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+        .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+        .nav-brand-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.25rem}
+        .nav-brand-text span{color:var(--primary)}
+        .nav-links{display:flex;gap:.5rem;align-items:center}
+        .nav-link{padding:.5rem 1rem;border-radius:var(--radius);text-decoration:none;color:var(--muted);font-weight:500;font-size:.9rem;transition:all .2s}
+        .nav-link:hover{color:var(--primary);background:var(--primary-bg)}
+        .nav-link.btn-outline{border:1.5px solid var(--primary);color:var(--primary)}
+        .nav-link.btn-outline:hover{background:var(--primary);color:#fff}
+        .page-container{flex:1;max-width:700px;margin:2rem auto;padding:0 2rem;width:100%;animation:fadeUp .5s}
+        /* Result Card */
+        .result-card{background:var(--white);border-radius:16px;overflow:hidden;box-shadow:0 10px 25px -3px rgba(0,0,0,.08);border:1px solid var(--border)}
+        .result-banner{padding:3rem 2rem;text-align:center}
+        .result-banner.fraud{background:linear-gradient(135deg,#fef2f2,#fee2e2)}
+        .result-banner.legit{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
+        .result-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;animation:scaleIn .5s ease-out}
+        .fraud .result-icon{background:rgba(239,68,68,.15)}
+        .legit .result-icon{background:rgba(34,197,94,.15)}
+        .result-label{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+        .fraud .result-label{color:#991b1b}
+        .legit .result-label{color:#166534}
+        .result-desc{font-size:.95rem;max-width:400px;margin:0 auto}
+        .fraud .result-desc{color:#b91c1c}
+        .legit .result-desc{color:#15803d}
+        /* Confidence Meter */
+        .details-section{padding:2rem}
+        .confidence-block{margin-bottom:1.5rem}
+        .confidence-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .confidence-header span{font-size:.85rem;font-weight:600;color:var(--text)}
+        .confidence-header .value{font-family:'Space Grotesk',sans-serif;font-size:1.1rem}
+        .confidence-bar{width:100%;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+        .confidence-fill{height:100%;border-radius:99px;transition:width 1s ease-out;animation:fillBar 1s ease-out}
+        .fraud .confidence-fill{background:linear-gradient(90deg,#f87171,#ef4444)}
+        .legit .confidence-fill{background:linear-gradient(90deg,#4ade80,#22c55e)}
+        @keyframes fillBar{from{width:0}}
+        /* Info Grid */
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+        .info-item{background:var(--bg);border-radius:var(--radius);padding:1rem;border:1px solid var(--border)}
+        .info-item .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--light);font-weight:600;margin-bottom:4px}
+        .info-item .value{font-size:.95rem;font-weight:600;color:var(--text)}
+        /* Actions */
+        .actions{display:flex;gap:1rem;flex-wrap:wrap}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--radius);font-size:.9rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .25s;font-family:'Inter',sans-serif}
+        .btn-primary{background:var(--primary);color:#fff}
+        .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.35)}
+        .btn-secondary{background:var(--bg);color:var(--text);border:1.5px solid var(--border)}
+        .btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+        /* Description preview */
+        .desc-preview{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+        .desc-preview h3{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.5px}
+        .desc-preview p{font-size:.85rem;color:var(--muted);line-height:1.6;background:var(--bg);padding:1rem;border-radius:var(--radius);border:1px solid var(--border)}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes scaleIn{from{transform:scale(0)}to{transform:scale(1)}}
+        @media(max-width:480px){.info-grid{grid-template-columns:1fr}.actions{flex-direction:column}.btn{justify-content:center}}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#2563eb"/><path d="M16 7L22 11V17L16 25L10 17V11L16 7Z" fill="white" opacity="0.9"/><path d="M16 13L19 15V19L16 22L13 19V15L16 13Z" fill="#2563eb"/></svg>
+            <span class="nav-brand-text">Fraud<span>Shield</span> AI</span>
+        </a>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/input" class="nav-link">Scan Job</a>
+            <a href="/logout" class="nav-link btn-outline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="result-card {% if prediction == 'Fraudulent Job' %}fraud{% else %}legit{% endif %}">
+            <!-- Banner -->
+            <div class="result-banner {% if prediction == 'Fraudulent Job' %}fraud{% else %}legit{% endif %}">
+                <div class="result-icon">
+                    {% if prediction == 'Fraudulent Job' %}
+                    <svg width="40" height="40" fill="none" stroke="#ef4444" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    {% else %}
+                    <svg width="40" height="40" fill="none" stroke="#22c55e" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    {% endif %}
+                </div>
+                <div class="result-label">
+                    {% if prediction == 'Fraudulent Job' %}⚠️ Fraudulent Job Detected{% else %}✅ Legitimate Job Posting{% endif %}
+                </div>
+                <div class="result-desc">
+                    {% if prediction == 'Fraudulent Job' %}
+                    This job posting shows strong indicators of being fraudulent. Exercise extreme caution.
+                    {% else %}
+                    This job posting appears to be legitimate based on our AI analysis.
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="details-section">
+                <div class="confidence-block">
+                    <div class="confidence-header">
+                        <span>Confidence Level</span>
+                        <span class="value">{{ confidence }}%</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ confidence }}%"></div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">Prediction</div>
+                        <div class="value">{{ prediction }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Analysis Time</div>
+                        <div class="value">Just Now</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Model</div>
+                        <div class="value">BiLSTM v2</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Status</div>
+                        <div class="value">✓ Saved to History</div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a href="/input" class="btn btn-primary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        Scan Another Job
+                    </a>
+                    <a href="/dashboard" class="btn btn-secondary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        View Dashboard
+                    </a>
+                </div>
+
+                {% if job_description %}
+                <div class="desc-preview">
+                    <h3>Analyzed Text (Preview)</h3>
+                    <p>{{ job_description }}{% if job_description|length >= 300 %}...{% endif %}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

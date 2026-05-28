@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — FraudShield AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{--bg:#f0f4f8;--white:#fff;--border:#e2e8f0;--primary:#2563eb;--primary-dark:#1d4ed8;--primary-bg:#eff6ff;--secondary:#0ea5e9;--danger:#ef4444;--danger-bg:#fef2f2;--success:#22c55e;--success-bg:#f0fdf4;--warn:#f59e0b;--warn-bg:#fffbeb;--purple:#8b5cf6;--purple-bg:#f5f3ff;--text:#1e293b;--muted:#64748b;--light:#94a3b8;--radius:8px;--radius-md:12px}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        .navbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+        .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+        .nav-brand-text{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.25rem}
+        .nav-brand-text span{color:var(--primary)}
+        .nav-links{display:flex;gap:.5rem;align-items:center}
+        .nav-link{padding:.5rem 1rem;border-radius:var(--radius);text-decoration:none;color:var(--muted);font-weight:500;font-size:.9rem;transition:all .2s}
+        .nav-link:hover{color:var(--primary);background:var(--primary-bg)}
+        .nav-link.active{color:var(--primary);background:var(--primary-bg)}
+        .nav-link.btn-outline{border:1.5px solid var(--primary);color:var(--primary)}
+        .nav-link.btn-outline:hover{background:var(--primary);color:#fff}
+        /* Page */
+        .dashboard{max-width:1200px;margin:0 auto;padding:2rem}
+        .dash-header{margin-bottom:2rem;animation:fadeUp .5s}
+        .dash-header h1{font-family:'Space Grotesk',sans-serif;font-size:1.75rem;font-weight:700;margin-bottom:.25rem}
+        .dash-header p{color:var(--muted);font-size:.95rem}
+        /* Stats Cards */
+        .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem}
+        .stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:all .3s;animation:fadeUp .5s both}
+        .stat-card:nth-child(1){animation-delay:.1s}
+        .stat-card:nth-child(2){animation-delay:.15s}
+        .stat-card:nth-child(3){animation-delay:.2s}
+        .stat-card:nth-child(4){animation-delay:.25s}
+        .stat-card:hover{transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+        .stat-card .icon-wrap{width:44px;height:44px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+        .stat-card .icon-wrap.blue{background:var(--primary-bg)}
+        .stat-card .icon-wrap.red{background:var(--danger-bg)}
+        .stat-card .icon-wrap.green{background:var(--success-bg)}
+        .stat-card .icon-wrap.purple{background:var(--purple-bg)}
+        .stat-card .stat-value{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;line-height:1}
+        .stat-card .stat-label{font-size:.8rem;color:var(--muted);margin-top:4px;font-weight:500}
+        /* Charts Grid */
+        .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem}
+        .chart-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.06);animation:fadeUp .5s .3s both}
+        .chart-card h3{font-size:.95rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+        .chart-container{position:relative;width:100%;max-height:280px}
+        /* Table */
+        .table-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.06);animation:fadeUp .5s .4s both}
+        .table-card h3{font-size:.95rem;font-weight:600;margin-bottom:1rem}
+        .scan-table{width:100%;border-collapse:collapse}
+        .scan-table th{text-align:left;padding:10px 12px;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;color:var(--light);border-bottom:2px solid var(--border);font-weight:600}
+        .scan-table td{padding:10px 12px;font-size:.85rem;border-bottom:1px solid var(--border);color:var(--text)}
+        .scan-table tr:last-child td{border-bottom:none}
+        .scan-table tr:hover{background:var(--bg)}
+        .badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.75rem;font-weight:600}
+        .badge.fraud{background:var(--danger-bg);color:var(--danger)}
+        .badge.legit{background:var(--success-bg);color:var(--success)}
+        .empty-state{text-align:center;padding:3rem;color:var(--muted)}
+        .empty-state svg{margin-bottom:1rem;opacity:.4}
+        .empty-state h3{font-size:1.1rem;margin-bottom:.5rem;color:var(--text)}
+        .empty-state p{font-size:.9rem}
+        .empty-state .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--primary);color:#fff;border-radius:var(--radius);font-weight:600;text-decoration:none;margin-top:1rem;transition:all .25s}
+        .empty-state .btn:hover{background:var(--primary-dark);transform:translateY(-1px)}
+        @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        @media(max-width:900px){.stats-row{grid-template-columns:repeat(2,1fr)}.charts-grid{grid-template-columns:1fr}}
+        @media(max-width:500px){.stats-row{grid-template-columns:1fr}.scan-table{font-size:.78rem}}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#2563eb"/><path d="M16 7L22 11V17L16 25L10 17V11L16 7Z" fill="white" opacity="0.9"/><path d="M16 13L19 15V19L16 22L13 19V15L16 13Z" fill="#2563eb"/></svg>
+            <span class="nav-brand-text">Fraud<span>Shield</span> AI</span>
+        </a>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link active">Dashboard</a>
+            <a href="/input" class="nav-link">Scan Job</a>
+            <a href="/logout" class="nav-link btn-outline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard">
+        <div class="dash-header">
+            <h1>Welcome, {{ user_info.full_name or current_user }}</h1>
+            <p>Your fraud detection analytics at a glance</p>
+        </div>
+
+        {% if stats.total_scans > 0 %}
+        <!-- Stats Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="icon-wrap blue"><svg width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
+                <div class="stat-value">{{ stats.total_scans }}</div>
+                <div class="stat-label">Total Scans</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap red"><svg width="22" height="22" fill="none" stroke="#ef4444" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                <div class="stat-value" style="color:var(--danger)">{{ stats.fraud_count }}</div>
+                <div class="stat-label">Frauds Detected</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap green"><svg width="22" height="22" fill="none" stroke="#22c55e" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                <div class="stat-value" style="color:var(--success)">{{ stats.legit_count }}</div>
+                <div class="stat-label">Legitimate Jobs</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap purple"><svg width="22" height="22" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg></div>
+                <div class="stat-value" style="color:var(--purple)">{{ stats.fraud_rate }}%</div>
+                <div class="stat-label">Fraud Rate</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3><svg width="16" height="16" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg> Detection Breakdown</h3>
+                <div class="chart-container"><canvas id="doughnutChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <h3><svg width="16" height="16" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg> Confidence Distribution</h3>
+                <div class="chart-container"><canvas id="barChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card" style="grid-column: 1/-1">
+                <h3><svg width="16" height="16" fill="none" stroke="var(--primary)" stroke-width="2" viewBox="0 0 24 24"><path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg> Scan Activity Over Time</h3>
+                <div class="chart-container" style="max-height:220px"><canvas id="lineChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Recent Scans Table -->
+        <div class="table-card">
+            <h3>Recent Scans</h3>
+            <div style="overflow-x:auto">
+                <table class="scan-table">
+                    <thead>
+                        <tr><th>Job Description</th><th>Result</th><th>Confidence</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for scan in stats.recent_scans %}
+                        <tr>
+                            <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ scan.job_description[:80] }}...</td>
+                            <td><span class="badge {% if 'Fraud' in scan.prediction %}fraud{% else %}legit{% endif %}">{{ scan.prediction }}</span></td>
+                            <td>{{ scan.confidence }}%</td>
+                            <td style="white-space:nowrap">{{ scan.timestamp[:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="table-card">
+            <div class="empty-state">
+                <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <h3>No Scans Yet</h3>
+                <p>Start analyzing job postings to see your fraud detection analytics here.</p>
+                <a href="/input" class="btn">Scan Your First Job</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if stats.total_scans > 0 %}
+    <script>
+        // Doughnut Chart - Fraud vs Legit
+        new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Fraudulent', 'Legitimate'],
+                datasets: [{
+                    data: [{{ stats.fraud_count }}, {{ stats.legit_count }}],
+                    backgroundColor: ['#ef4444', '#22c55e'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, font: { family: 'Inter', size: 13 } } }
+                }
+            }
+        });
+
+        // Bar Chart - Confidence Distribution
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ['0-20%', '20-40%', '40-60%', '60-80%', '80-100%'],
+                datasets: [{
+                    label: 'Scans',
+                    data: {{ stats.confidence_buckets }},
+                    backgroundColor: ['#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb'],
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter' } }, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+                }
+            }
+        });
+
+        // Line Chart - Activity Over Time
+        const dailyLabels = {{ stats.daily_all_labels | tojson }};
+        new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [
+                    {
+                        label: 'Fraudulent',
+                        data: {{ stats.daily_fraud }},
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239,68,68,0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#ef4444'
+                    },
+                    {
+                        label: 'Legitimate',
+                        data: {{ stats.daily_legit }},
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34,197,94,0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#22c55e'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, font: { family: 'Inter', size: 12 } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1, font: { family: 'Inter' } }, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+                }
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

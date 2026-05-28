@@ -1,0 +1,63 @@
+{
+  "users": {
+    "madhurikohir": {
+      "password_hash": "60d3da30ed096c7bc60a0dfbdae023cb3f0530c9cf7b479db55bc92d250eb9a3",
+      "salt": "9e0ee89d9709494a8262be7acdf031a9",
+      "full_name": "madhuri",
+      "email": "madhuri02@gmail.com",
+      "created_at": "2026-04-26T23:33:51.375292",
+      "scans": [
+        {
+          "id": "cc13ce45139d",
+          "job_description": "The Applied Machine Learning team has been at the forefront of accelerating digital transformation through machine learning across Apple's enterprise ecosystem. The proven ML Platforms, Solutions, and Services provide a comprehensive suite of capabilities to achieve efficiency, agility, and innovation at Apple scale—serving business-critical needs across Apple’s enterprise.\r\n\r\nWe are seeking a highly motivated and skilled Software Engineer with 5+ years of experience to join our dynamic team. Th",
+          "prediction": "Real Job",
+          "confidence": 99.6,
+          "timestamp": "2026-04-26T23:36:07.907793"
+        },
+        {
+          "id": "f52764ee3cc5",
+          "job_description": "\"Make $5000 Per Week From Home! NO EXPERIENCE NEEDED! Work from your couch ",
+          "prediction": "Fraudulent Job",
+          "confidence": 99.9,
+          "timestamp": "2026-04-26T23:38:42.949424"
+        },
+        {
+          "id": "252904ce8f00",
+          "job_description": "Job Description: Full Stack Java J2EE & React Developer\r\n\r\nLocation: Hyderabad, India (Work from Office)\r\n\r\nOrganization: Insurance Information Bureau of India\r\n\r\nPosition Overview\r\n\r\nWe are seeking a skilled and experienced Full Stack Developer to join our team at the Insurance Information Bureau of India. As a Full Stack Developer, you will be responsible for developing and maintaining server-side applications as well as Front End development, ensuring high performance and responsiveness, and ",
+          "prediction": "Real Job",
+          "confidence": 99.4,
+          "timestamp": "2026-04-27T14:15:53.774823"
+        },
+        {
+          "id": "e2d0bd75f90c",
+          "job_description": "Make $5000 Per Week From Home! NO EXPERIENCE NEEDED! Work from your couch ...\t",
+          "prediction": "Fraudulent Job",
+          "confidence": 99.9,
+          "timestamp": "2026-04-27T14:24:07.230625"
+        },
+        {
+          "id": "319361e4923b",
+          "job_description": "Job Title: Data Entry Executive (Work From Home)\r\nDescription:\r\nEarn ₹50,000 per week by working just 2 hours daily. No experience required. Immediate joining!\r\nRed Flags:\r\n\r\nUnrealistically high salary\r\nNo skill requirement\r\nVague job role",
+          "prediction": "Fraudulent Job",
+          "confidence": 99.9,
+          "timestamp": "2026-04-28T07:11:17.865986"
+        },
+        {
+          "id": "c2af79ba9c39",
+          "job_description": "Job Description: Full Stack Java J2EE & React Developer\r\n\r\nLocation: Hyderabad, India (Work from Office)\r\n\r\nOrganization: Insurance Information Bureau of India\r\n\r\nPosition Overview\r\n\r\nWe are seeking a skilled and experienced Full Stack Developer to join our team at the Insurance Information Bureau of India. As a Full Stack Developer, you will be responsible for developing and maintaining server-side applications as well as Front End development, ensuring high performance and responsiveness, and ",
+          "prediction": "Real Job",
+          "confidence": 99.4,
+          "timestamp": "2026-04-28T10:55:11.011861"
+        }
+      ]
+    },
+    "neha": {
+      "password_hash": "a5c23a5251cfc265c39f39d9955d7a8301d022ddf0ac42c053442ca0a7a655fd",
+      "salt": "f40a94810ea447a987597924c0b2d545",
+      "full_name": "neha",
+      "email": "neha01@gmail.com",
+      "created_at": "2026-04-27T14:59:32.796437",
+      "scans": []
+    }
+  }
+}
